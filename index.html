@@ -117,6 +117,8 @@ const SZ=[[3,'small','Small load','Fits one truck pass, up to about a 1 to 2 bed
 const vol=n=>{n=n.toLowerCase();const t=[[/piano|grand/,3],[/fridge|freezer|wardrobe|display|cabinet|sleigh|king|bunk|trampoline|pool|jungle|carport|shed/,1.6],[/3 - seater|sectional|corner|dining.*(l\b|large)|wall unit|bookcase.*(l|large)|queen|desk.*large|chest freezer|washing|dryer|dishwasher|tumble|lawn|generator|workbench|tool/,1.2],[/couch|table|bed|desk|sideboard|cupboard|dresser|mower|bike|drawers|chest|stove|oven|microwave stand|tv|bookcase|shelf/,.7],[/box|lamp|mirror|picture|plant|chair|stool|bin|kettle|toaster|fan|heater/,.15]];for(const [r,v] of t)if(r.test(n))return v;return .3};
 INV.forEach((r,ri)=>r.items.forEach((it,ii)=>{it.v=vol(it.name);it.id=ri+'_'+ii}));
 const S={step:1,from:'Cape Town',to:'Johannesburg',fromSub:'',toSub:'',fromFloor:0,toFloor:0,fromLift:false,toLift:false,date:'',flex:false,room:0,q:{},o:{},val:{},note:{},hoist:false,hoistN:0,storage:false,storeWeeks:2,fullPack:false,insure:true,acc:null,booked:null,promo:''};
+try{const P=new URLSearchParams(location.search),m=k=>(P.get(k)||'').trim();const tw=x=>Object.keys(TOWNS).find(t=>x&&x.toLowerCase().includes(t.toLowerCase().split(' (')[0]));
+ if(m('from')){S.fromSub=m('from');S.from=tw(m('from'))||S.from}if(m('to')){S.toSub=m('to');S.to=tw(m('to'))||S.to}if(m('date'))S.date=m('date');if(m('name')||m('phone'))S.lead={name:m('name'),phone:m('phone')}}catch(e){}
 try{const s=localStorage.getItem('sw-acc');if(s)S.acc=JSON.parse(s)}catch(e){}
 const R=n=>'R\u00A0'+Math.round(n).toLocaleString('en-ZA').replace(/,/g,'\u00A0');
 function km(a,b){const A=TOWNS[a],B=TOWNS[b];if(!A||!B||a===b)return 0;const r=x=>x*Math.PI/180,dl=r(B[0]-A[0]),dn=r(B[1]-A[1]);const h=Math.sin(dl/2)**2+Math.cos(r(A[0]))*Math.cos(r(B[0]))*Math.sin(dn/2)**2;return Math.max(RATES.minKm,Math.round(12742*Math.asin(Math.sqrt(h))*1.22))}
@@ -132,7 +134,7 @@ function calc(){let m3=0,items=0,pack=0,crate=0,dis=0,hoistable=0;
  const hoist=S.hoist?Math.max(1,+S.hoistN||0)*RATES.hoistPerItem:0;
  const store=S.storage?S.storeWeeks*RATES.storageWeek.base:0;
  let val=0;Object.keys(S.q).forEach(k=>{if(S.q[k])val+=(+S.val[k]||0)*S.q[k]});
- const ins=S.insure&&val?val*RATES.insurePct:0;
+ const ins=0;
  const sub=truck+handling+stairs+pack+crate+dis+hoist+store+ins;
  const disc=sub*RATES.onlineDisc;
  return{m3,items,size,d,truck,handling,stairs,pack,crate,dis,hoist,store,ins,sub,disc,total:sub-disc,hoistable}}
@@ -165,7 +167,6 @@ function s3(){const c=calc();return`<div class="card"><h2>Extra services</h2><p 
 ${sw('fp','Pack everything for me','Our team wraps and boxes every item that can be packed.','fullPack')}
 ${sw('hs','Hoisting','Lifting large items through windows or over balconies where stairs will not work.','hoist',S.hoist?`<div style="margin-top:10px;max-width:220px"><label for="hn">Items to hoist</label><input id="hn" inputmode="numeric" value="${S.hoistN||''}" oninput="S.hoistN=this.value.replace(/\\D/g,'');upd()"></div>`:'')}
 ${sw('st','Storage','Store your belongings at one of our facilities before delivery.','storage',S.storage?`<div class="two" style="margin-top:10px"><div><label for="sf">Facility</label><select id="sf"><option>Cape Town</option><option>Malmesbury</option><option>George</option><option>Durban</option><option>Gauteng</option><option>Port Elizabeth</option></select></div><div><label for="sw">Weeks</label><input id="sw" inputmode="numeric" value="${S.storeWeeks}" oninput="S.storeWeeks=Math.max(1,+this.value.replace(/\\D/g,'')||1);upd()"></div></div>`:'')}
-${sw('in','Insure declared values',c.ins||S.insure?'Cover for the values you entered on your inventory.':'Cover for the values you entered on your inventory.','insure')}
 <div class="two" style="margin-top:16px"><div><label for="cf">Floors at collection (no lift)</label><select id="cf" onchange="S.fromFloor=this.value;render(true)">${[0,1,2,3,4].map(n=>`<option value="${n}"${+S.fromFloor===n?' selected':''}>${n?n+' floor'+(n>1?'s':''):'Ground / lift'}</option>`).join('')}</select></div>
 <div><label for="df">Floors at delivery (no lift)</label><select id="df" onchange="S.toFloor=this.value;render(true)">${[0,1,2,3,4].map(n=>`<option value="${n}"${+S.toFloor===n?' selected':''}>${n?n+' floor'+(n>1?'s':''):'Ground / lift'}</option>`).join('')}</select></div></div>
 <div class="two" style="margin-top:14px"><div><label for="dt">Preferred move date</label><input type="date" id="dt" value="${S.date}" onchange="S.date=this.value"></div><div><label for="pc">Promo code (optional)</label><input id="pc" value="${S.promo}" oninput="S.promo=this.value" placeholder="Enter code"></div></div>
@@ -174,7 +175,7 @@ ${sw('in','Insure declared values',c.ins||S.insure?'Cover for the values you ent
 function s4(){const c=calc();const rows=[];INV.forEach(r=>r.items.forEach(it=>{const q=S.q[it.id];if(q){const o=S.o[it.id]||{};const sv=[(o.pack||S.fullPack&&it.pack)&&'wrap',o.crate&&'crate',o.dismantle&&'dismantle'].filter(Boolean).join(', ');rows.push(`<div class="r"><span>${q} × ${it.name}</span><span>${sv||'—'}</span></div>`)}}));
 return`<div class="card"><h2>Review your quote</h2><p class="sub">Check everything, then reserve your date.</p><div class="sum">
 <div class="r"><span>Route</span><b>${S.from} → ${S.to} (${c.d} km)</b></div><div class="r"><span>Vehicle</span><b>Enclosed truck</b></div><div class="r"><span>Load</span><b>${c.items} items · about ${c.m3.toFixed(1)} m³ · ${c.size[2]}</b></div><div class="r"><span>Date</span><b>${S.date||'To be confirmed'}</b></div></div>
-<h3 style="margin:18px 0 6px;font-size:15px">Inventory</h3><div class="sum">${rows.join('')}</div>
+<div class="dep" style="background:var(--soft);color:var(--fg);border-radius:12px;padding:14px;margin-top:16px;font-size:13.5px"><b>Goods in transit insurance up to R100 000</b><br>Covers fire, theft, hijacking, collision and overturning. We still recommend that you keep your own insurance as well.</div><h3 style="margin:18px 0 6px;font-size:15px">Inventory</h3><div class="sum">${rows.join('')}</div>
 <div class="btns"><button class="b g" onclick="go(3)">Back</button><button class="b p" onclick="go(5)">Reserve for ${R(RATES.deposit)}</button></div></div>`}
 function s5(){if(S.booked)return done();return`<div class="card"><h2>Reserve your move</h2><p class="sub">Create your account to save this quote and manage your move online.</p>
 ${S.acc?`<div class="truck" style="background:var(--soft);color:var(--fg)">Signed in as <b>${S.acc.name}</b> (${S.acc.email})</div>`:`<div class="two"><div><label for="an">Full name</label><input id="an"></div><div><label for="ae">Email</label><input id="ae" type="email"></div><div><label for="ap">Mobile number</label><input id="ap" inputmode="tel"></div><div><label for="aw">Password</label><input id="aw" type="password"></div></div><div class="err" id="err"></div>`}
