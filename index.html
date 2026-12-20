@@ -183,8 +183,8 @@ async function signup(){const v=id=>$(id).value.trim(),e=t=>{$('gerr').textConte
  const fn=v('gn'),sn=v('gs'),em=v('ge'),ph=v('gp'),pw=$('gx').value;
  if(!fn||!sn)return e('Enter your first name and surname.');if(!/\S+@\S+\.\S+/.test(em))return e('Enter a valid email address.');if(dg(ph)<9)return e('Enter a valid mobile number.');
  
- if(pw.length<6)return e('Choose a password of 6 or more characters.');if(!$('gc').checked)return e('Please tick the box so we can contact you about your move.');
- S.acc={name:fn,surname:sn,email:em,phone:ph};try{localStorage.setItem('sw-acc',JSON.stringify(S.acc));localStorage.setItem('sw-pw',em.toLowerCase()+':'+await hash(pw))}catch(x){}
+ if(pw.length<6)return e('Choose a password of 6 or more characters.');if(!$('gc').checked)return e('Please accept the Privacy Policy to create your account.');
+ S.acc={name:fn,surname:sn,email:em,phone:ph,privacyAccepted:new Date().toISOString(),privacyVersion:'2026-12-21'};try{localStorage.setItem('sw-acc',JSON.stringify(S.acc));localStorage.setItem('sw-pw',em.toLowerCase()+':'+await hash(pw))}catch(x){}
  sendLead('account');S.gate='new';go(1)}
 async function signin(){const em=$('ie').value.trim().toLowerCase(),pw=$('ix').value;let ok=false;try{ok=localStorage.getItem('sw-pw')===em+':'+await hash(pw)&&localStorage.getItem('sw-acc')}catch(x){}
  if(!ok){$('gerr').textContent='We could not match that email and password on this device. Create an account instead.';return}S.acc=JSON.parse(ok);S.gate='new';go(1)}
@@ -196,7 +196,7 @@ return`<div class="card"><h2>Create your account</h2><p class="sub">Create your 
 <div><label for="ge">Email address</label><input id="ge" type="email" autocomplete="email"></div><div><label for="gp">Mobile number</label><input id="gp" inputmode="tel" autocomplete="tel" value="${esc(L.phone||'')}"></div>
 <div style="grid-column:1/-1"><label for="gx">Password</label><div style="position:relative"><input id="gx" type="password" autocomplete="new-password" placeholder="6 or more characters" style="padding-right:76px"><button type="button" class="chip" style="position:absolute;right:8px;top:7px" onclick="const x=$('gx');x.type=x.type==='password'?'text':'password';this.textContent=x.type==='password'?'Show':'Hide'">Show</button></div></div></div>
 
-<label class="ck"><input type="checkbox" id="gc"><span>I agree that Swartland Relocations may contact me by phone, WhatsApp and email about my move.</span></label>
+<label class="ck"><input type="checkbox" id="gc"><span>I have read and accept the <a href="https://swartlandrelo-jpg.github.io/online-moving-quote/privacy.html" target="_blank" rel="noopener" style="color:var(--fg);font-weight:600">Privacy Policy</a>. I understand that Swartland Relocations will use my details to contact me about my move.</span></label>
 <div class="err" id="gerr"></div><div class="btns"><span class="fine">Already have an account? <a href="#" onclick="S.gate='in';render();return false" style="color:var(--fg);font-weight:600">Sign in</a></span><button class="b p" onclick="signup()">Create account and continue</button></div></div>`}
 function opt(list,v){return list.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('')}
 function stepsBar(){$('steps').innerHTML=STEPS.map((t,i)=>`<button class="${S.step===i+1&&S.acc?'on':''} ${typeof S.step==='number'&&S.step>i+1?'done':''}" onclick="${i+1<=maxStep()?`go(${i+1})`:''}"><i>${i+1}</i>${t}</button>`).join('')}
