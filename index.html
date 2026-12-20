@@ -180,11 +180,11 @@ function sendLead(type,extra){const p={type,...(S.acc||{}),page:(S.lead&&S.lead.
  if(LEAD_ENDPOINT)fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(p)}).catch(()=>{})}
 const dg=x=>(x||'').replace(/\D/g,'').length;
 async function signup(){const v=id=>$(id).value.trim(),e=t=>{$('gerr').textContent=t};
- const fn=v('gn'),sn=v('gs'),em=v('ge'),ph=v('gp'),alt=v('ga'),wa=v('gw'),pw=$('gx').value;
+ const fn=v('gn'),sn=v('gs'),em=v('ge'),ph=v('gp'),pw=$('gx').value;
  if(!fn||!sn)return e('Enter your first name and surname.');if(!/\S+@\S+\.\S+/.test(em))return e('Enter a valid email address.');if(dg(ph)<9)return e('Enter a valid mobile number.');
- if(alt&&dg(alt)<9)return e('The alternative number looks too short.');if(wa&&dg(wa)<9)return e('The WhatsApp number looks too short.');
+ 
  if(pw.length<6)return e('Choose a password of 6 or more characters.');if(!$('gc').checked)return e('Please tick the box so we can contact you about your move.');
- S.acc={name:fn,surname:sn,email:em,phone:ph,alt,wa};try{localStorage.setItem('sw-acc',JSON.stringify(S.acc));localStorage.setItem('sw-pw',em.toLowerCase()+':'+await hash(pw))}catch(x){}
+ S.acc={name:fn,surname:sn,email:em,phone:ph};try{localStorage.setItem('sw-acc',JSON.stringify(S.acc));localStorage.setItem('sw-pw',em.toLowerCase()+':'+await hash(pw))}catch(x){}
  sendLead('account');S.gate='new';go(1)}
 async function signin(){const em=$('ie').value.trim().toLowerCase(),pw=$('ix').value;let ok=false;try{ok=localStorage.getItem('sw-pw')===em+':'+await hash(pw)&&localStorage.getItem('sw-acc')}catch(x){}
  if(!ok){$('gerr').textContent='We could not match that email and password on this device. Create an account instead.';return}S.acc=JSON.parse(ok);S.gate='new';go(1)}
@@ -195,7 +195,7 @@ return`<div class="card"><h2>Create your account</h2><p class="sub">Create your 
 <div class="two"><div><label for="gn">First name</label><input id="gn" autocomplete="given-name" value="${esc(nm[0]||'')}"></div><div><label for="gs">Surname</label><input id="gs" autocomplete="family-name" value="${esc(nm.slice(1).join(' '))}"></div>
 <div><label for="ge">Email address</label><input id="ge" type="email" autocomplete="email"></div><div><label for="gp">Mobile number</label><input id="gp" inputmode="tel" autocomplete="tel" value="${esc(L.phone||'')}"></div>
 <div style="grid-column:1/-1"><label for="gx">Password</label><div style="position:relative"><input id="gx" type="password" autocomplete="new-password" placeholder="6 or more characters" style="padding-right:76px"><button type="button" class="chip" style="position:absolute;right:8px;top:7px" onclick="const x=$('gx');x.type=x.type==='password'?'text':'password';this.textContent=x.type==='password'?'Show':'Hide'">Show</button></div></div></div>
-<details class="more"><summary>Add a WhatsApp or alternative number (optional)</summary><div class="two" style="margin-top:12px"><div><label for="gw">WhatsApp number</label><input id="gw" inputmode="tel"><label class="ck" style="margin:8px 0 0"><input type="checkbox" onchange="if(this.checked)$('gw').value=$('gp').value"><span>Same as my mobile number</span></label></div><div><label for="ga">Alternative number</label><input id="ga" inputmode="tel"></div></div></details>
+
 <label class="ck"><input type="checkbox" id="gc"><span>I agree that Swartland Relocations may contact me by phone, WhatsApp and email about my move.</span></label>
 <div class="err" id="gerr"></div><div class="btns"><span class="fine">Already have an account? <a href="#" onclick="S.gate='in';render();return false" style="color:var(--fg);font-weight:600">Sign in</a></span><button class="b p" onclick="signup()">Create account and continue</button></div></div>`}
 function opt(list,v){return list.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('')}
