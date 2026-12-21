@@ -1,10 +1,8 @@
-Hi {name}, thank you for requesting a quote with Swartland Relocations.
+Hi {name}, thank you for submitting your move inventory to Swartland Relocations (ref {ref}).
 
-We have received your move details for {route} on {date}.
+Your move: {route} on {date}.
 
-Your online price is {total}, with your 6% online discount already applied. You can reserve your date with R800 and see all your moves in your account: https://swartlandrelo-jpg.github.io/online-moving-quote/
-
-One of our consultants will be in touch to confirm everything.
+One of our consultants will call you shortly to confirm your details and then send your formal quote. You can see what you submitted in your account: https://swartlandrelo-jpg.github.io/online-moving-quote/
 
 Swartland Relocations
 022 001 0989

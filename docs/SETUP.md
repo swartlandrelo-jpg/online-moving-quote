@@ -1,12 +1,12 @@
-# Automatic quote emails and WhatsApp messages
+# Automatic inventory emails and WhatsApp messages
 
-The quote page sends a message the moment a client reaches the Review step and sees their price, and again when they pay the R800 reservation.
+The page sends one message when a client clicks Submit inventory. No price is included. Sales agents then call the client, confirm details and send the formal quote from the Staff console.
 
 ## Email (works without a server)
 1. Create a free account at emailjs.com.
 2. Add an email service: choose Gmail and connect info@swartlandrelocations.co.za.
 3. Create two templates and paste in the HTML from this folder:
-   - Client template: client-email.html. Set "To email" to {{to_email}}, subject "We have received your quote request, {{name}}".
+   - Client template: client-email.html. Set "To email" to {{to_email}}, subject "We have received your inventory, {{name}}".
    - Team template: team-email.html. Set "To email" to {{team_email}}, subject "New online {{kind}}: {{name}} {{surname}}".
 4. Copy the Service ID, the two Template IDs and your Public Key into the EMAIL block near the top of index.html (or send them to Claude).
 
