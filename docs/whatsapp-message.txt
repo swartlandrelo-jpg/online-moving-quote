@@ -2,7 +2,7 @@ Hi {name}, thank you for submitting your move inventory to Swartland Relocations
 
 Your move: {route} on {date}.
 
-One of our consultants will call you shortly to confirm your details and then send your formal quote. You can see what you submitted in your account: https://swartlandrelo-jpg.github.io/online-moving-quote/
+One of our consultants will call you shortly to confirm your details and then send your formal quote with your 6% online discount applied. You can see what you submitted in your account: https://swartlandrelo-jpg.github.io/online-moving-quote/
 
 Swartland Relocations
 022 001 0989
