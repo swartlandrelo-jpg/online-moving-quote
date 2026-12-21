@@ -98,6 +98,14 @@ input:focus,select:focus,button:focus-visible,textarea:focus{outline:2px solid v
 /* Map and address search: OpenStreetMap + Leaflet, OSRM routing, Nominatim search. No key or billing needed. Live on the real site only. */
 /* Where new leads are sent. Paste a Formspree (or similar) form address here. Leads are also kept in this browser until it is set. */
 const LEAD_ENDPOINT='';
+/* Automatic emails (EmailJS). Fill these in after creating the EmailJS service and templates. Leave empty to switch emails off. */
+const EMAIL={service:'',clientTemplate:'',teamTemplate:'',key:'',team:'info@swartlandrelocations.co.za'};
+const QUOTE_URL='https://swartlandrelo-jpg.github.io/online-moving-quote/';
+function waNum(n){let d=(n||'').replace(/\D/g,'');if(d.startsWith('0'))d='27'+d.slice(1);return d}
+function waText(p){return 'Hi '+p.name+', thank you for requesting a quote with Swartland Relocations. We have received your move details for '+p.route+' on '+p.date+'. Your online price is '+p.totalTxt+', with your 6% online discount already applied. You can reserve your date with R800 and see all your moves in your account: '+QUOTE_URL+'. One of our consultants will be in touch to confirm everything. Swartland Relocations, 022 001 0989.'}
+function notify(p){if(!EMAIL.service||!EMAIL.key||!['quote','booking'].includes(p.type))return;
+ const q={name:p.name,surname:p.surname,to_email:p.email,phone:p.phone,route:p.route,date:p.date,items:p.items,total:p.totalTxt,ref:p.ref||'',kind:p.type==='booking'?'booking':'quote',account_link:QUOTE_URL,wa_link:'https://wa.me/'+waNum(p.phone)+'?text='+encodeURIComponent(waText(p)),team_email:EMAIL.team};
+ [EMAIL.clientTemplate,EMAIL.teamTemplate].filter(Boolean).forEach(t=>fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:EMAIL.service,template_id:t,user_id:EMAIL.key,template_params:q})}).catch(()=>{}))}
 const MAPS=/github\.io$|swartlandrelocations/.test(location.hostname);
 let G=false,lmap,llayer,GC={};
 if(MAPS){const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>{G=true;render()};document.head.appendChild(s)}
@@ -177,6 +185,7 @@ function go(n){if(n==='moves'){S.step='moves'}else S.step=n;if(n===4&&S.acc){con
 async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sw:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return btoa(s)}}
 function sendLead(type,extra){const p={type,...(S.acc||{}),page:(S.lead&&S.lead.page)||'',...(extra||{}),time:new Date().toISOString()};
  try{const l=JSON.parse(localStorage.getItem('sw-leads')||'[]');l.push(p);localStorage.setItem('sw-leads',JSON.stringify(l))}catch(e){}
+ if(p.total!=null)p.totalTxt=R(p.total);notify(p);
  if(LEAD_ENDPOINT)fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(p)}).catch(()=>{})}
 const dg=x=>(x||'').replace(/\D/g,'').length;
 async function signup(){const v=id=>$(id).value.trim(),e=t=>{$('gerr').textContent=t};
