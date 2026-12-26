@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Email test</title>
+<body style="font-family:system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 16px;line-height:1.5">
+<h2>Swartland email test</h2>
+<p>Tap the button once. This sends a test message to the staff inbox and shows the reply below.</p>
+<button id="b" style="font-size:18px;padding:12px 20px">Send test email</button>
+<pre id="o" style="white-space:pre-wrap;background:#f3f5f9;padding:14px;border-radius:8px;margin-top:20px">Waiting...</pre>
+<script>
+document.getElementById('b').onclick=async()=>{const o=document.getElementById('o');o.textContent='Sending...';
+try{const r=await fetch('https://formsubmit.co/ajax/s2.swartlandrelocations@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Swartland test email',_captcha:'false',name:'Test',message:'This is a test from the quote tool.'})});
+o.textContent='HTTP '+r.status+'\n'+(await r.text())}catch(e){o.textContent='Could not reach the email service: '+e}}
+</script>
