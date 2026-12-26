@@ -105,7 +105,7 @@ input:focus,select:focus,button:focus-visible,textarea:focus{outline:2px solid v
 <script>
 /* Map and address search: OpenStreetMap + Leaflet, OSRM routing, Nominatim search. No key or billing needed. Live on the real site only. */
 /* Where new leads are sent. Paste a Formspree (or similar) form address here. Leads are also kept in this browser until it is set. */
-const LEAD_ENDPOINT='';
+const LEAD_ENDPOINT='https://formsubmit.co/ajax/s2.swartlandrelocations@gmail.com';
 /* Automatic emails (EmailJS). Fill these in after creating the EmailJS service and templates. Leave empty to switch emails off. */
 const EMAIL={service:'',clientTemplate:'',teamTemplate:'',key:'',team:'info@swartlandrelocations.co.za'};
 const QUOTE_URL='https://swartlandrelo-jpg.github.io/online-moving-quote/';
@@ -195,7 +195,17 @@ async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new Text
 function sendLead(type,extra){const p={type,...(S.acc||{}),page:(S.lead&&S.lead.page)||'',...(extra||{}),time:new Date().toISOString()};
  try{const l=JSON.parse(localStorage.getItem('sw-leads')||'[]');l.push(p);localStorage.setItem('sw-leads',JSON.stringify(l))}catch(e){}
  notify(p);
- if(LEAD_ENDPOINT)fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(p)}).catch(()=>{})}
+ if(LEAD_ENDPOINT)sendRemote(leadBody(p))}
+function leadBody(p){const yn=(x,l)=>x?l:'';const b={_subject:p.type==='inventory'?'New inventory '+p.ref+': '+p.route:'New account: '+(p.name||'')+' '+(p.surname||''),_template:'table',_captcha:'false',name:((p.name||'')+' '+(p.surname||'')).trim(),email:p.email||'',phone:p.phone||'',type:p.type==='inventory'?'Inventory submitted':'New online account'};
+ if(p.type==='inventory'){b.reference=p.ref;b.route=p.route;b.move_date=p.date;b.items=p.items;b.volume_m3=p.volume_m3;b.distance_km=p.distance_km;
+  b.addresses=(p.stops||[]).map((x,i)=>(i+1)+'. '+x.addr+' | '+x.type+' | floor '+x.floor+(+x.floor?(x.lift==='yes'?' (lift)':' (stairs)'):'')+' | truck access: '+(x.truck==='yes'?'yes':x.truck==='no'?'no, shuttle needed':'unsure')).join('\n');
+  const e=p.extras||{};b.extras=[e.vehicle?'Vehicle transport: '+e.vehicle.count+' x '+e.vehicle.type+', '+e.vehicle.condition:'',e.pets?'Pet transport: '+e.pets.count+' x '+e.pets.type:'',e.storage?'Storage: '+e.storage.facility+', '+e.storage.weeks+' weeks':'',e.hoist_items?'Hoisting: '+e.hoist_items+' item(s)':''].filter(Boolean).join('\n')||'None';
+  b.notes=p.notes||'';b.promo_code=p.promo||'';
+  b.inventory=(p.inventory||[]).map(x=>x.room+': '+x.qty+' x '+x.item+[yn(x.wrap,'wrap'),yn(x.crate,'crate'),yn(x.dismantle,'dismantle'),yn(x.hoist,'hoist')].filter(Boolean).map((v,i,a)=>(i?', ':' [')+v+(i===a.length-1?']':'')).join('')+(x.value_each?' (R'+x.value_each+' each)':'')).join('\n')}
+ return b}
+function sendRemote(b){fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw 0}).catch(()=>{try{const o=JSON.parse(localStorage.getItem('sw-outbox')||'[]');o.push(b);localStorage.setItem('sw-outbox',JSON.stringify(o))}catch(e){}})}
+function flushOutbox(){if(!LEAD_ENDPOINT)return;try{const o=JSON.parse(localStorage.getItem('sw-outbox')||'[]');if(!o.length)return;localStorage.removeItem('sw-outbox');o.forEach(sendRemote)}catch(e){}}
+addEventListener('online',flushOutbox);setTimeout(flushOutbox,2500)
 const dg=x=>(x||'').replace(/\D/g,'').length;
 async function signup(){const v=id=>$(id).value.trim(),e=t=>{$('gerr').textContent=t};
  const fn=v('gn'),sn=v('gs'),em=v('ge'),ph=v('gp'),pw=$('gx').value;
