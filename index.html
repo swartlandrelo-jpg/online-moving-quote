@@ -70,6 +70,18 @@ input:focus,select:focus,button:focus-visible,textarea:focus{outline:2px solid v
 .btns{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}
 .b{border:0;border-radius:12px;padding:13px 22px;font:inherit;font-weight:700;cursor:pointer}
 .b.p{background:var(--yellow);color:var(--btnfg)}.b.g{background:var(--soft);color:var(--fg)}.b:disabled{opacity:.45;cursor:not-allowed}
+.gatec input.ok{border-color:#2f9e63;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f9e63' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") no-repeat right 12px center/16px}
+.gatec #gx.ok{background-position:right 78px center}
+.gatec input{transition:border-color .2s,box-shadow .2s}.gatec input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(118,181,255,.35)}
+.gatec label{transition:color .2s}.gatec .fo>label{color:var(--navy)}
+.gatec .gpr{margin-top:18px;display:flex;align-items:center;gap:12px}.gatec .gbar{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.gatec .gbar i{display:block;height:100%;width:0;border-radius:99px;background:var(--yellow);transition:width .35s ease}.gatec #gpt{font-size:12.5px;color:#d4e1f7;white-space:nowrap}
+.gatec .pm{display:flex;align-items:center;gap:5px;margin-top:8px}.gatec .pm i{flex:0 0 38px;height:5px;border-radius:9px;background:var(--line);transition:background .25s}.gatec .pm span{margin-left:6px;font-size:12px;color:var(--mut)}
+.gatec .pm[data-l="1"] i:nth-child(-n+1){background:#d9534f}.gatec .pm[data-l="2"] i:nth-child(-n+2){background:#e59a1a}.gatec .pm[data-l="3"] i:nth-child(-n+3){background:#7bb53f}.gatec .pm[data-l="4"] i{background:#2f9e63}
+.gatec .ck{transition:background .2s;border-radius:10px}
+.gatec .b.p{transition:transform .15s,box-shadow .2s}.gatec .b.p:hover{transform:translateY(-1px);box-shadow:0 8px 18px -8px rgba(18,41,77,.5)}.gatec .b.p.rdy{animation:gpulse 1.8s ease-in-out infinite}
+@keyframes gpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,197,49,.6)}50%{box-shadow:0 0 0 8px rgba(255,197,49,0)}}
+@media(prefers-reduced-motion:reduce){.gatec .b.p.rdy{animation:none}.gatec .gbar i{transition:none}}
 .gatec{padding:0;overflow:hidden;box-shadow:0 18px 44px -18px rgba(18,41,77,.45);border-color:transparent}
 .gatec .gh{background:linear-gradient(135deg,#12294d 0%,#1d3f73 100%);color:#fff;padding:26px 24px 24px}
 .gatec .kick{display:inline-block;background:var(--yellow);color:var(--navy);font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
@@ -242,13 +254,25 @@ async function signin(){const em=$('ie').value.trim().toLowerCase(),pw=$('ix').v
 function signout(){S.acc=null;try{localStorage.removeItem('sw-acc');localStorage.removeItem('sw-draft')}catch(e){}go(1)}
 function gate(){const L=S.lead||{},nm=(L.name||'').split(' ');
 if(S.gate==='in')return`<div class="card"><h2>Sign in</h2><p class="sub">Welcome back. Pick up where you left off, or check on the moves you have submitted.</p><div class="two"><div><label for="ie">Email</label><input id="ie" type="email" autocomplete="email"></div><div><label for="ix">Password</label><input id="ix" type="password" autocomplete="current-password"></div></div><div class="err" id="gerr"></div><div class="btns"><button class="b g" onclick="S.gate='new';render()">Back</button><button class="b p" onclick="signin()">Sign in</button></div></div>`;
-return`<div class="card gatec"><div class="gh"><span class="kick">Free and takes about a minute</span><h2>Start your online quote</h2><p>Create your free account to begin. It saves your move so you can finish later, and lets your consultant reach you to confirm the details.</p><div class="pts"><span>Free, no obligation</span><span>Progress saved automatically</span><span>6% off when you book online</span></div></div><div class="gb">
+return`<div class="card gatec"><div class="gh"><span class="kick">Free and takes about a minute</span><h2>Start your online quote</h2><p>Create your free account to begin. It saves your move so you can finish later, and lets your consultant reach you to confirm the details.</p><div class="pts"><span>Free, no obligation</span><span>Progress saved automatically</span><span>6% off when you book online</span></div><div class="gpr"><div class="gbar"><i id="gpb"></i></div><span id="gpt">0 of 6 steps complete</span></div></div><div class="gb">
 <div class="two"><div><label for="gn">First name</label><input id="gn" autocomplete="given-name" value="${esc(nm[0]||'')}"></div><div><label for="gs">Surname</label><input id="gs" autocomplete="family-name" value="${esc(nm.slice(1).join(' '))}"></div>
 <div><label for="ge">Email address</label><input id="ge" type="email" autocomplete="email"></div><div><label for="gp">Mobile number</label><input id="gp" inputmode="tel" autocomplete="tel" value="${esc(L.phone||'')}"></div>
-<div style="grid-column:1/-1"><label for="gx">Password</label><div style="position:relative"><input id="gx" type="password" autocomplete="new-password" placeholder="6 or more characters" style="padding-right:76px"><button type="button" class="chip" style="position:absolute;right:8px;top:7px" onclick="const x=$('gx');x.type=x.type==='password'?'text':'password';this.textContent=x.type==='password'?'Show':'Hide'">Show</button></div></div></div>
+<div style="grid-column:1/-1"><label for="gx">Password</label><div style="position:relative"><input id="gx" type="password" autocomplete="new-password" placeholder="6 or more characters" style="padding-right:76px"><button type="button" class="chip" style="position:absolute;right:8px;top:7px" onclick="const x=$('gx');x.type=x.type==='password'?'text':'password';this.textContent=x.type==='password'?'Show':'Hide'">Show</button></div><div class="pm"><i></i><i></i><i></i><i></i><span id="gpw">Use 6 or more characters</span></div></div></div>
 
 <label class="ck"><input type="checkbox" id="gc"><span>I have read and accept the <a href="https://quote.swartlandrelocations.co.za/privacy.html" target="_blank" rel="noopener" style="color:var(--fg);font-weight:600">Privacy Policy</a>. I understand that Swartland Relocations will use my details to contact me about my move.</span></label>
-<div class="err" id="gerr"></div><div class="btns"><span class="fine">Already have an account? <a href="#" onclick="S.gate='in';render();return false" style="color:var(--fg);font-weight:600">Sign in</a></span><button class="b p" onclick="signup()">Create account and continue</button></div></div></div>`}
+<div class="err" id="gerr"></div><div class="btns"><span class="fine">Already have an account? <a href="#" onclick="S.gate='in';render();return false" style="color:var(--fg);font-weight:600">Sign in</a></span><button class="b p" id="gbtn" onclick="signup()">Create account and continue</button></div></div></div>`}
+
+function wireGate(){const c=document.querySelector('.gatec');if(!c||!$('gx'))return;
+ const ck=[()=>$('gn').value.trim().length>0,()=>$('gs').value.trim().length>0,()=>/\S+@\S+\.\S+/.test($('ge').value.trim()),()=>dg($('gp').value)>=9,()=>$('gx').value.length>=6,()=>$('gc').checked];
+ const ids=['gn','gs','ge','gp','gx'];
+ const upd=()=>{let n=0;ck.forEach((f,i)=>{const ok=f();if(ok)n++;if(i<5){const el=$(ids[i]);el.classList.toggle('ok',ok)}});
+  $('gpb').style.width=(n/6*100)+'%';$('gpt').textContent=n===6?'All set. Create your account.':n+' of 6 steps complete';
+  const p=$('gx').value;let l=0;if(p.length>=6)l=1;if(p.length>=8)l=2;if(p.length>=8&&/[A-Z]/.test(p)&&/\d/.test(p))l=3;if(p.length>=10&&/[A-Z]/.test(p)&&/\d/.test(p)&&/[^A-Za-z0-9]/.test(p))l=4;
+  c.querySelector('.pm').dataset.l=l;$('gpw').textContent=!p?'Use 6 or more characters':['Too short','Okay','Good','Strong','Very strong'][p.length<6?0:l];
+  $('gbtn').classList.toggle('rdy',n===6)};
+ c.addEventListener('input',upd);c.addEventListener('change',upd);
+ c.querySelectorAll('input:not([type=checkbox])').forEach(el=>{el.addEventListener('focus',()=>el.parentElement.classList.add('fo'));el.addEventListener('blur',()=>el.parentElement.classList.remove('fo'))});
+ upd()}
 function opt(list,v){return list.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('')}
 function stepsBar(){$('steps').innerHTML=STEPS.map((t,i)=>`<button class="${S.step===i+1&&S.acc?'on':''} ${typeof S.step==='number'&&S.step>i+1?'done':''}" onclick="${i+1<=maxStep()?`go(${i+1})`:''}"><i>${i+1}</i>${t}</button>`).join('')}
 function maxStep(){return !S.acc?0:nextOk()?(calc().items?4:2):1}
@@ -318,7 +342,7 @@ const WORRIES=[["<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"no
 function worriesH(){return `<div class="wr"><h3>Our services</h3>${WORRIES.map(w=>`<div><i>${w[0]}</i><b>${w[1]}</b><span>${w[2]}</span></div>`).join('')}</div>`}
 function render(keep){$('worries').innerHTML=(!S.acc&&S.step!=='moves')?worriesH():'';const y=window.scrollY;const af=document.activeElement&&document.activeElement.id,sp=af==='srch'?document.activeElement.selectionStart:0;stepsBar();const m=$('main');
  m.innerHTML=S.step==='moves'?moves():!S.acc?gate():[,s1,s2,s3,s4,s5][S.step]();
- $('aside').innerHTML=asideH();if(S.step===1&&S.acc){wireStops();initMap();if(!G)route();S.stops.forEach((s,i)=>{if(s.t&&s.st==='new')resolveStop(i)})}if(af==='srch'&&$('srch')){$('srch').focus();$('srch').setSelectionRange(sp,sp)}if(keep)window.scrollTo(0,y);saveDraft()}
+ $('aside').innerHTML=asideH();if(S.step===1&&S.acc){wireStops();initMap();if(!G)route();S.stops.forEach((s,i)=>{if(s.t&&s.st==='new')resolveStop(i)})}if(af==='srch'&&$('srch')){$('srch').focus();$('srch').setSelectionRange(sp,sp)}if(keep)window.scrollTo(0,y);wireGate();saveDraft()}
 /* Progress is saved on this device after every change and restored after a refresh */
 const DF=['step','stops','dist','sq','date','date2','dateMode','flex','room','q','o','val','hoist','hoistN','storage','storeFac','storeWeeks','vehicle','vehN','vehType','vehRuns','pet','petN','petType','insure','promo','notes'];let lastStep=1;
 function saveDraft(){try{if(!S.acc||S.booked||S.step===5)return;if(typeof S.step==='number')lastStep=S.step;const d={t:Date.now(),email:S.acc.email};DF.forEach(k=>{d[k]=S[k]});d.step=lastStep;localStorage.setItem('sw-draft',JSON.stringify(d))}catch(e){}}
