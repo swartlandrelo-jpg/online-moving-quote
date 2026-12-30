@@ -334,11 +334,11 @@ function buildPdf(p){const W=595,H=842,M=44,TW=W-2*M;let pages=[],cur=null,y=0;
  need(30);text('Total: '+(p.items||0)+' items, about '+(p.volume_m3||0)+' m3',M,y+4,10,NAVY,1);y+=22;
  if(p.notes){sec(6,'Anything else we should know?');wrap(p.notes,9.5,TW-12).length;const nl=wrap(p.notes,9.5,TW-12),h=nl.length*12+10;need(h+10);box(M,y,TW,h,BOXF,BOXL);nl.forEach((t,j)=>text(t,M+6,y+14+j*12,9.5,INK));y+=h+16}
  need(170);sec(7,'What happens next');
- const stp=[['1','Consultant call','Your relocation consultant phones to confirm your details.',''],['2','Formal quote','Your quote is emailed with a reference number and 6% discount.',''],['3','Pay 50% deposit','The deposit confirms your booking and locks in your move date.','50%'],['4','Settle the balance','The remaining 50% is due before the truck is dispatched.','50%']];
+ const stp=[['1','We call you','Your relocation consultant phones to confirm every detail of your move.',''],['2','Your quote','Your formal quote arrives by email, with your 6% online discount applied.',''],['3','Lock in your date','Pay a 50% deposit to confirm your booking and secure your date.','50%'],['4','Pay the balance','Settle the remaining 50% before the truck is dispatched.','50%']];
  const sw=(TW-3*10)/4;const NL=Math.max.apply(null,stp.map(q=>wrap(q[2],8.5,sw-20).length));const sh=NL*11.5+66;need(sh+10);
  stp.forEach((q,k)=>{const x0=M+k*(sw+10),pay=!!q[3];box(x0,y,sw,sh,pay?[255,248,227]:BOXF,pay?[243,221,154]:BOXL);rect(x0+10,y+10,18,18,pay?NAVY:YEL);ctext(q[0],x0+19,y+23,10,pay?YEL:NAVY,1);if(pay)rtext(q[3],x0+sw-10,y+25,15,AMB,1);
   bal(q[1],10.5,sw-20,1,1).forEach((t,j)=>text(t,x0+10,y+46+j*12,10.5,INK,1));bal(q[2],8.5,sw-20,0,NL).forEach((t,j)=>text(t,x0+10,y+61+j*11.5,8.5,MUT));if(k<3){poly([[x0+sw+1,y+16],[x0+sw+9,y+19],[x0+sw+1,y+22]],NAVY)}});y+=sh+18;
- need(110);sec(8,'Contact Swartland Relocations');
+ need(110);sec(8,'Contact us');
  const cf=[['Phone',CO.phone],['WhatsApp',CO.whatsapp],['Email',CO.email],['Online quote tool',CO.web]];if(CO.address)cf.push(['Address',CO.address]);
  for(let i=0;i<cf.length;i+=2)frow(cf.slice(i,i+2));
  need(190);y+=6;const RED=[170,38,32];rect(M,y,TW,1.8,RED);y+=24;text('IMPORTANT: INSURANCE NOTICE AND LIMITATION OF LIABILITY',M+14,y,11,RED,1);y+=22;
