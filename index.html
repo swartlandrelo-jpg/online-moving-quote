@@ -334,15 +334,15 @@ function buildPdf(p){const W=595,H=842,M=44,TW=W-2*M;let pages=[],cur=null,y=0;
  need(30);text('Total: '+(p.items||0)+' items, about '+(p.volume_m3||0)+' m3',M,y+4,10,NAVY,1);y+=22;
  if(p.notes){sec(6,'Anything else we should know?');wrap(p.notes,9.5,TW-12).length;const nl=wrap(p.notes,9.5,TW-12),h=nl.length*12+10;need(h+10);box(M,y,TW,h,BOXF,BOXL);nl.forEach((t,j)=>text(t,M+6,y+14+j*12,9.5,INK));y+=h+16}
  need(170);sec(7,'What happens next');
- const stp=[['1','We call you','Our relocation consultant phones you to confirm your move details.',''],['2','Your quote','Your formal quote arrives by email, with your 6% online discount applied.',''],['3','Lock in your date','Pay a 50% deposit to confirm your booking and secure your move date.','50%'],['4','Pay the balance','Settle the remaining 50% balance before your truck is dispatched.','50%']];
- const sw=(TW-3*12)/4;const NL=Math.max.apply(null,stp.map(q=>wrap(q[2],8.5,sw-22).length));const sh=NL*11.5+92;need(sh+56);
+ const stp=[['1','We call you','Our relocation consultant will phone you to go through and confirm all your move details.',''],['2','Your quote','Your formal quote is sent to your email, with your 6% online discount applied to it.',''],['3','Lock in your date','Pay a 50% deposit to confirm your booking and secure your chosen move date with us.','50%'],['4','Pay the balance','Pay the remaining 50% balance in full before your truck is dispatched to you.','50%']];
+ const sw=(TW-3*12)/4;const NL=4;const sh=NL*11.5+92;need(sh+56);
  const arc=(cx,cy,r,a0,a1,c)=>{const pts=[[cx,cy]];for(let i=0;i<=24;i++){const t=(a0+(a1-a0)*i/24)*Math.PI/180;pts.push([cx+r*Math.cos(t),cy-r*Math.sin(t)])}poly(pts,c)};
  const tag=['PHONE CALL','BY EMAIL','50% DEPOSIT','50% BALANCE'];
  const ny=y+14;ln(M+sw/2,ny,M+3*(sw+12)+sw/2,ny,YEL,3);
  stp.forEach((q,k)=>{const x0=M+k*(sw+12),pay=!!q[3];const cx=x0+sw/2;arc(cx,ny,14,0,360,[255,255,255]);arc(cx,ny,12.5,0,360,NAVY);ctext(q[0],cx,ny+4.2,11,YEL,1);
   const cy0=y+34;box(x0,cy0,sw,sh-14,pay?[255,248,227]:BOXF,pay?[243,221,154]:BOXL);
   const mx=x0+sw/2;bal(q[1],10.5,sw-22,1,1).forEach((t,j)=>ctext(t,mx,cy0+24+j*12,10.5,INK,1));bal(q[2],8.5,sw-22,0,NL).forEach((t,j)=>ctext(t,mx,cy0+42+j*11.5,8.5,MUT));
-  const tw=cw(tag[k],7.5,1)+16,gw=tw+(pay?30:0),gx=mx-gw/2,ty=cy0+sh-14-26;rect(gx,ty,tw,15,pay?NAVY:[199,213,238]);text(tag[k],gx+8,ty+10.5,7.5,pay?YEL:NAVY,1);
+  const tw=cw(tag[k],7.5,1)+16,gw=tw+(pay?30:0),gx=mx-gw/2,ty=cy0+sh-14-26;rect(gx,ty,tw,15,pay?NAVY:[199,213,238]);text(tag[k],gx+8,ty+10.5,7.5,pay?[255,255,255]:NAVY,1);
   if(pay){const px=gx+tw+17,py=ty+7.5;arc(px,py,11,0,360,NAVY);arc(px,py,9.8,0,360,[255,255,255]);k===2?arc(px,py,9.8,90,270,[232,170,20]):arc(px,py,9.8,-90,90,NAVY)}});
  y+=sh+34;
  need(110);sec(8,'Contact us');
