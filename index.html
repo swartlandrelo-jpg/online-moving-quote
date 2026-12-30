@@ -328,10 +328,11 @@ function buildPdf(p){const W=595,H=842,M=44,TW=W-2*M;let pages=[],cur=null,y=0;
    cw1?tick(COL.wrap,cy,x.wrap):na(COL.wrap,cy);cw1?tick(COL.pack,cy,x.pack):na(COL.pack,cy);cc?tick(COL.crate,cy,x.crate):na(COL.crate,cy);cd?tick(COL.dis,cy,x.dismantle):na(COL.dis,cy);x.hoist?tick(COL.hoist,cy,1):ctext('-',COL.hoist,cy,9,[150,160,185]);y+=h});y+=12});
  need(30);text('Total: '+(p.items||0)+' items, about '+(p.volume_m3||0)+' m3',M,y+4,10,NAVY,1);y+=22;
  if(p.notes){sec(6,'Anything else we should know?');wrap(p.notes,9.5,TW-12).length;const nl=wrap(p.notes,9.5,TW-12),h=nl.length*12+10;need(h+10);box(M,y,TW,h,BOXF,BOXL);nl.forEach((t,j)=>text(t,M+6,y+14+j*12,9.5,INK));y+=h+16}
- need(120);text('WHAT HAPPENS NEXT',M,y+8,9.5,AMB,1);y+=16;
- [['1','Your relocation consultant phones you','To confirm your addresses, access, move date and inventory.'],['2','Your formal quote is prepared and emailed','It carries a reference number, with your 6% online discount applied.'],['3','Pay your 50% deposit to lock in your date','Your move date is confirmed once the deposit is received.'],['4','Settle the balance before dispatch','The remaining 50% is due before the truck is dispatched.']].forEach(st=>{need(36);rect(M,y,18,18,YEL);ctext(st[0],M+9,y+13,10,NAVY,1);text(st[1],M+28,y+8,10.5,INK,1);text(st[2],M+28,y+21,9,MUT);y+=33});
- need(120);sec(7,'Booking and payment');
- const pw=(TW-12)/2;[['50% DEPOSIT','Required to confirm your booking and lock in your move date.'],['BALANCE','The remaining 50% must be settled before the truck is dispatched.']].forEach((q,k)=>{const x0=M+k*(pw+12);box(x0,y,pw,58,BOXF,BOXL);rect(x0,y,3,58,YEL);text(q[0],x0+14,y+19,9,AMB,1);wrap(q[1],10,pw-28).forEach((t,j)=>text(t,x0+14,y+35+j*13,10,INK,1))});y+=74;
+ need(170);sec(7,'What happens next');
+ const stp=[['1','Consultant call','Your relocation consultant phones you to confirm your addresses, access, move date and inventory.',''],['2','Formal quote','Your quote is prepared and emailed with a reference number, and your 6% online discount applied.',''],['3','Pay 50% deposit','The deposit confirms your booking and locks in your move date.','50%'],['4','Settle the balance','The remaining 50% must be settled before the truck is dispatched.','50%']];
+ const sw=(TW-3*10)/4;const sh=Math.max.apply(null,stp.map(q=>wrap(q[2],8.5,sw-20).length))*11.5+66;need(sh+10);
+ stp.forEach((q,k)=>{const x0=M+k*(sw+10),pay=!!q[3];box(x0,y,sw,sh,pay?[255,248,227]:BOXF,pay?[243,221,154]:BOXL);rect(x0+10,y+10,18,18,pay?NAVY:YEL);ctext(q[0],x0+19,y+23,10,pay?YEL:NAVY,1);if(pay)rtext(q[3],x0+sw-10,y+25,15,AMB,1);
+  wrap(q[1],10.5,sw-20,1).forEach((t,j)=>text(t,x0+10,y+46+j*12,10.5,INK,1));wrap(q[2],8.5,sw-20).forEach((t,j)=>text(t,x0+10,y+61+j*11.5,8.5,MUT));if(k<3){poly([[x0+sw+1,y+16],[x0+sw+9,y+19],[x0+sw+1,y+22]],NAVY)}});y+=sh+18;
  need(110);sec(8,'Contact Swartland Relocations');
  const cf=[['Phone',CO.phone],['WhatsApp',CO.whatsapp],['Email',CO.email],['Online quote tool',CO.web]];if(CO.address)cf.push(['Address',CO.address]);
  for(let i=0;i<cf.length;i+=2)frow(cf.slice(i,i+2));
