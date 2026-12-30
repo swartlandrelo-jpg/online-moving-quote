@@ -158,6 +158,7 @@ body:not(.gate) .hero{padding-block:18px 56px}body:not(.gate) .hero h1{font-size
 <script>
 /* Map and address search: OpenStreetMap + Leaflet, OSRM routing, Nominatim search. No key or billing needed. Live on the real site only. */
 /* Where new leads are sent. Paste a Formspree (or similar) form address here. Leads are also kept in this browser until it is set. */
+const EJ={service:'',template:'',key:''};/* EmailJS ids for the client confirmation email; leave empty to skip */
 const LEAD_ENDPOINT='https://api.web3forms.com/submit';const W3_KEY='4d73440c-3de5-4c08-82f0-a9f9008577bf';
 /* Automatic emails (EmailJS). Fill these in after creating the EmailJS service and templates. Leave empty to switch emails off. */
 const EMAIL={service:'',clientTemplate:'',teamTemplate:'',key:'',team:'info@swartlandrelocations.co.za'};
@@ -261,10 +262,21 @@ const STEPS=['Route','Inventory','Services','Review and submit'];
 function go(n){if(n==='moves'){S.step='moves'}else S.step=n;render();window.scrollTo({top:0,behavior:'smooth'})}
 
 async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sw:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return btoa(s)}}
+
+const hx=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function clientMail(p){if(!EJ.service||!EJ.template||!EJ.key||!p.email)return;
+ const td='style="padding:9px 0;border-bottom:1px solid #e6e9f0;font-size:14px;color:#12294d;vertical-align:top"';
+ const th=t=>'<div style="font:700 12px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a05a00;margin:22px 0 6px">'+t+'</div>';
+ const rows=(p.inventory||[]).map(x=>{const sv=[x.wrap&&'Wrap',x.pack&&'Pack',x.crate&&'Crate',x.dismantle&&'Dismantle',x.hoist&&'Hoist'].filter(Boolean).join(', ');return '<tr><td '+td+'>'+hx(x.qty)+' x '+hx(x.item)+'<div style="font-size:12px;color:#5b6b86">'+hx(x.room)+'</div></td><td '+td+' align="right">'+hx(sv||'-')+'</td></tr>'}).join('');
+ const st=(p.stops||[]).map((x,i)=>'<tr><td '+td+'>'+(i+1)+'. '+hx(x.addr)+'<div style="font-size:12px;color:#5b6b86">'+hx(x.type)+', floor '+hx(x.floor)+(+x.floor?(x.lift==='yes'?' (lift)':' (stairs)'):'')+', truck access: '+(x.truck==='yes'?'yes':x.truck==='no'?'no, shuttle needed':'not sure')+'</div></td></tr>').join('');
+ const e=p.extras||{};const ex=[e.vehicle?'Vehicle transport: '+e.vehicle.count+' x '+e.vehicle.type+', '+e.vehicle.condition:'',e.pets?'Pet transport: '+e.pets.count+' x '+e.pets.type:'',e.storage?'Storage: '+e.storage.facility+', '+e.storage.weeks+' weeks':'',e.hoist_items?'Hoisting: '+e.hoist_items+' item(s)':''].filter(Boolean);
+ const html=th('Addresses')+'<table width="100%" cellspacing="0" cellpadding="0">'+st+'</table>'+th('Your inventory ('+hx(p.items)+' items, about '+hx(p.volume_m3)+' m&sup3;)')+'<table width="100%" cellspacing="0" cellpadding="0">'+rows+'</table>'+th('Extra services')+(ex.length?'<table width="100%" cellspacing="0" cellpadding="0">'+ex.map(t=>'<tr><td '+td+'>'+hx(t)+'</td></tr>').join('')+'</table>':'<div style="font-size:14px;color:#5b6b86">None selected</div>')+(p.notes?th('Your notes')+'<div style="font-size:14px;color:#12294d">'+hx(p.notes)+'</div>':'');
+ fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:EJ.service,template_id:EJ.template,user_id:EJ.key,template_params:{to_email:p.email,to_name:p.name||'there',reference:p.ref,route:p.route,move_date:p.date||'To be confirmed',summary_html:html}})}).catch(()=>{})}
 function sendLead(type,extra){const p={type,...(S.acc||{}),page:(S.lead&&S.lead.page)||'',...(extra||{}),time:new Date().toISOString()};
  try{const l=JSON.parse(localStorage.getItem('sw-leads')||'[]');l.push(p);localStorage.setItem('sw-leads',JSON.stringify(l))}catch(e){}
  notify(p);
- if(W3_KEY)sendRemote(leadBody(p))}
+ if(W3_KEY)sendRemote(leadBody(p));
+ if(type==='inventory')clientMail(p)}
 function leadBody(p){const yn=(x,l)=>x?l:'';const b={access_key:W3_KEY,from_name:'Swartland online quote tool',subject:p.type==='inventory'?'New inventory '+p.ref+': '+p.route:'New account: '+(p.name||'')+' '+(p.surname||''),botcheck:'',name:((p.name||'')+' '+(p.surname||'')).trim(),email:p.email||'',phone:p.phone||'',type:p.type==='inventory'?'Inventory submitted':'New online account'};
  if(p.type==='inventory'){b.reference=p.ref;b.route=p.route;b.move_date=p.date;b.items=p.items;b.volume_m3=p.volume_m3;b.distance_km=p.distance_km;
   b.addresses=(p.stops||[]).map((x,i)=>(i+1)+'. '+x.addr+' | '+x.type+' | floor '+x.floor+(+x.floor?(x.lift==='yes'?' (lift)':' (stairs)'):'')+' | truck access: '+(x.truck==='yes'?'yes':x.truck==='no'?'no, shuttle needed':'unsure')).join('\n');
