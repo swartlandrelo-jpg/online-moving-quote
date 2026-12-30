@@ -451,7 +451,8 @@ return`<div class="card"><h2>Review your move</h2><p class="sub">Have a last loo
 <div class="dep dl" style="background:var(--soft);color:var(--fg);border-radius:12px;padding:14px;margin-top:16px;font-size:13.5px"><b>Goods in transit insurance up to R100 000</b><br>Covers fire, theft, hijacking, collision and overturning. We still recommend that you keep your own insurance as well.</div><h3 style="margin:18px 0 6px;font-size:15px">Inventory</h3><div class="sum">${rows.join('')}</div>
 <div class="btns"><button class="b g" onclick="go(3)">Back</button><button class="b p" onclick="submitInv()">Submit inventory</button></div></div>`}
 function s5(){return done()}
-function submitInv(){if(!S.acc||S.submitting)return;S.submitting=true;const c=calc();const ref='SWI-'+Math.floor(10000+Math.random()*89999);
+function newRef(){const A='BCDFGHJKLMNPQRSTVWXZ23456789',u=new Uint32Array(8);(window.crypto||window.msCrypto).getRandomValues(u);const c=[...u].map(v=>A[v%A.length]).join('');return 'SW-'+c.slice(0,4)+'-'+c.slice(4)}
+function submitInv(){if(!S.acc||S.submitting)return;S.submitting=true;const c=calc();const ref=newRef();
  const inv=[];INV.forEach(r=>r.items.forEach(it=>{const q=S.q[it.id];if(q){const o=S.o[it.id]||{};inv.push({room:r.room,item:it.name,qty:q,wrap:!!o.wrap,pack:!!o.pack,crate:!!o.crate,dismantle:!!o.dismantle,hoist:!!o.hoist,value_each:+S.val[it.id]||0,can_wrap:it.pack?1:0,can_crate:it.crate?1:0,can_dismantle:it.dismantle?1:0})}}));
  S.booked={ref,from:S.from,to:S.to,items:c.items,date:dtxt(),at:new Date().toISOString()};
  sendLead('inventory',{ref,route:S.from+' to '+S.to,from:S.from,to:S.to,stops:S.stops.map(s=>({addr:s.name||s.t||'',type:s.type,floor:s.floor,lift:s.lift,truck:s.truck})),date:dtxt(),items:c.items,volume_m3:+c.m3.toFixed(1),distance_km:c.d,inventory:inv,extras:extrasData(),notes:S.notes||'',promo:S.promo||''});
