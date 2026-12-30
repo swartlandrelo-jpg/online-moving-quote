@@ -274,41 +274,70 @@ function clientMail(p){if(!EJ.service||!EJ.template||!EJ.key||!p.email)return;
  fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:EJ.service,template_id:EJ.template,user_id:EJ.key,template_params:{to_email:p.email,to_name:p.name||'there',reference:p.ref,route:p.route,move_date:p.date||'To be confirmed',summary_html:html,...(EJ.attach?{pdf_attachment:'data:application/pdf;base64,'+btoa(buildPdf(p))}:{})}})}).catch(()=>{})}
 
 const CO={phone:'022 001 0989',whatsapp:'079 118 2258',email:'info@swartlandrelocations.co.za',web:'quote.swartlandrelocations.co.za',address:''};/* add the street address here to print it on the PDF */
-function buildPdf(p){const W=595,H=842,M=44;let pages=[],cur=null,y=0;
- const f=(x)=>String(x==null?'':x).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u00b3/g,'3').replace(/[^\x20-\x7e]/g,'?').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+function buildPdf(p){const W=595,H=842,M=44,TW=W-2*M;let pages=[],cur=null,y=0;
+ const f=x=>String(x==null?'':x).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u00b3/g,'3').replace(/[^\x20-\x7e]/g,'?').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
  const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
  const cw=(t,sz,b)=>{let w=0;for(const ch of String(t)){const c=ch.charCodeAt(0);w+=(c>=32&&c<=126?HW[c-32]:556)}return w*sz/1000*(b?1.06:1)};
- const wrap=(t,sz,w,b)=>{const out=[];String(t||'').split('\n').forEach(par=>{let l='';par.split(' ').forEach(wd=>{const n=l?l+' '+wd:wd;if(cw(n,sz,b)>w&&l){out.push(l);l=wd}else l=n});out.push(l)});return out};
- const rgb=(c)=>c.map(v=>(v/255).toFixed(3)).join(' ');
- const NAVY=[18,41,77],YEL=[255,197,49],AMB=[160,90,0],INK=[18,41,77],MUT=[91,107,134],LINE=[230,233,240];
+ const wrap=(t,sz,w,b)=>{const out=[];String(t==null?'':t).split('\n').forEach(par=>{let l='';par.split(' ').forEach(wd=>{const n=l?l+' '+wd:wd;if(cw(n,sz,b)>w&&l){out.push(l);l=wd}else l=n});out.push(l)});return out};
+ const rgb=c=>c.map(v=>(v/255).toFixed(3)).join(' ');
+ const NAVY=[18,41,77],YEL=[255,197,49],AMB=[160,90,0],INK=[18,41,77],MUT=[110,122,146],BOXF=[238,241,251],BOXL=[190,200,230],ZEB=[243,245,252],BLUE=[118,181,255];
  const rect=(x,yy,w,h,c)=>cur.push(rgb(c)+' rg '+x+' '+(H-yy-h)+' '+w+' '+h+' re f');
+ const box=(x,yy,w,h,fill,line)=>cur.push(rgb(fill)+' rg '+rgb(line)+' RG .7 w '+(x+.35)+' '+(H-yy-h+.35)+' '+(w-.7)+' '+(h-.7)+' re B');
+ const ln=(x1,y1,x2,y2,c,w)=>cur.push(rgb(c)+' RG '+w+' w 1 J '+x1+' '+(H-y1)+' m '+x2+' '+(H-y2)+' l S');
+ const poly=(pts,c)=>cur.push(rgb(c)+' rg '+pts.map((q,i)=>q[0]+' '+(H-q[1])+(i?' l':' m')).join(' ')+' h f');
  const text=(t,x,yy,sz,c,b)=>cur.push('BT /'+(b?'F2':'F1')+' '+sz+' Tf '+rgb(c)+' rg '+x+' '+(H-yy)+' Td ('+f(t)+') Tj ET');
  const rtext=(t,xr,yy,sz,c,b)=>text(t,xr-cw(t,sz,b),yy,sz,c,b);
- const newPage=()=>{cur=[];pages.push(cur);rect(0,0,W,62,NAVY);rect(0,62,W,4,YEL);text('Swartland Relocations',M,38,19,[255,255,255],1);rtext('Move inventory summary',W-M,30,11,YEL,1);rtext('Issued '+new Date().toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'}),W-M,46,9,[199,213,238]);y=92};
- const need=h=>{if(y+h>H-60)newPage()};
- const head=t=>{need(40);y+=14;text(t.toUpperCase(),M,y,9.5,AMB,1);y+=7;rect(M,y,W-2*M,1,LINE);y+=15};
- const row=(l,r)=>{const lw=r?W-2*M-170:W-2*M;const ls=wrap(l,10.5,lw);const rs=r?wrap(r,10,160,0):[];const n=Math.max(ls.length,rs.length);need(n*14+8);ls.forEach((t,i)=>text(t,M,y+i*14,10.5,INK));rs.forEach((t,i)=>rtext(t,W-M,y+i*14,10,MUT));y+=n*14+4;rect(M,y-2,W-2*M,.6,LINE);y+=6};
- newPage();
- const card=(x,w,title,lines)=>{const ls=[];lines.forEach(l=>wrap(l[1]?l[0]+': '+l[1]:l[0],10,w-24).forEach(t=>ls.push(t)));return{x,w,title,ls,h:34+ls.length*14}};
- const cw2=(W-2*M-12)/2;const c1=card(M,cw2,'Prepared for',[[((p.name||'')+' '+(p.surname||'')).trim()],['Phone',p.phone],['Email',p.email]].filter(l=>l[0]));
- const c2=card(M+cw2+12,cw2,'Move details',[['Reference',p.ref],['Route',p.route],['Move date',p.date||'To be confirmed'],['Distance',(p.distance_km||0)+' km approx.'],['Load',(p.items||0)+' items, about '+(p.volume_m3||0)+' m3']]);
- const ch=Math.max(c1.h,c2.h);[c1,c2].forEach(c=>{rect(c.x,y,c.w,ch,[244,246,250]);rect(c.x,y,3,ch,YEL);text(c.title.toUpperCase(),c.x+14,y+19,9,AMB,1);c.ls.forEach((t,i)=>text(t,c.x+14,y+36+i*14,10,INK,i===0&&c===c1))});y+=ch+6;
- head('Collection and delivery addresses');(p.stops||[]).forEach((x,i)=>{row((i+1)+'. '+x.addr+'\n'+x.type+', floor '+x.floor+(+x.floor?(x.lift==='yes'?' (lift)':' (stairs)'):'')+', truck access: '+(x.truck==='yes'?'yes':x.truck==='no'?'no, shuttle needed':'not sure'))});
- head('Inventory ('+(p.items||0)+' items)');need(30);rect(M,y-11,W-2*M,18,[232,236,244]);text('QTY',M+8,y+1,8.5,MUT,1);text('ITEM',M+44,y+1,8.5,MUT,1);rtext('SERVICES',W-M-8,y+1,8.5,MUT,1);y+=18;let room='';
- (p.inventory||[]).forEach(x=>{if(x.room!==room){room=x.room;need(34);y+=3;text(room,M+8,y,10,AMB,1);y+=15}
-  const sv=[x.wrap&&'Wrap',x.pack&&'Pack',x.crate&&'Crate',x.dismantle&&'Dismantle',x.hoist&&'Hoist'].filter(Boolean).join(', ')||'None';const ls=wrap(x.item,10.5,W-2*M-250),rs=wrap(sv,9.5,190);const n=Math.max(ls.length,rs.length);need(n*13+8);
-  text(String(x.qty),M+8,y,10.5,INK,1);ls.forEach((t,i)=>text(t,M+44,y+i*13,10.5,INK));rs.forEach((t,i)=>rtext(t,W-M-8,y+i*13,9.5,MUT));y+=n*13+3;rect(M,y-1,W-2*M,.6,LINE);y+=8});
- const e=p.extras||{};const ex=[e.vehicle?'Vehicle transport: '+e.vehicle.count+' x '+e.vehicle.type+', '+e.vehicle.condition:'',e.pets?'Pet transport: '+e.pets.count+' x '+e.pets.type:'',e.storage?'Storage solutions: '+e.storage.facility+', '+e.storage.weeks+' weeks':'',e.hoist_items?'Hoisting: '+e.hoist_items+' item(s)':''].filter(Boolean);
- head('Extra services');if(ex.length)ex.forEach(t=>row(t));else row('None selected');
- if(p.promo){head('Promo code');row(p.promo)}
- if(p.notes){head('Your notes');wrap(p.notes,10.5,W-2*M).forEach(t=>{need(16);text(t,M,y,10.5,INK);y+=14})}
- need(150);y+=10;text('WHAT HAPPENS NEXT',M,y,9.5,AMB,1);y+=7;rect(M,y,W-2*M,1,LINE);y+=8;
- [['1','Your relocation consultant phones you','To confirm your addresses, access, move date and inventory.'],['2','Your formal quote is prepared and emailed','It carries a reference number, with your 6% online discount applied.'],['3','Accept, and we lock in your date','Our team then schedules your truck and crew.']].forEach(st=>{need(38);rect(M,y+2,20,20,NAVY);text(st[0],M+7,y+16,10.5,[255,255,255],1);text(st[1],M+32,y+10,10.5,INK,1);text(st[2],M+32,y+24,9.5,MUT);y+=36});
- need(96);y+=6;rect(M,y,W-2*M,CO.address?86:72,NAVY);text('Contact Swartland Relocations',M+16,y+22,11.5,[255,255,255],1);
- const cl=[['Phone',CO.phone],['WhatsApp',CO.whatsapp],['Email',CO.email],['Online',CO.web]];cl.forEach((c,i)=>{const cx=M+16+(i%2)*((W-2*M)/2),cy=y+42+Math.floor(i/2)*16;text(c[0]+':',cx,cy,9.5,[199,213,238]);text(c[1],cx+52,cy,9.5,[255,255,255],1)});
- if(CO.address)text('Address: '+CO.address,M+16,y+78,9.5,[199,213,238]);y+=(CO.address?86:72)+20;
- need(40);wrap('This is a summary of the inventory you submitted. It is not a quotation. Your formal quote is prepared after your relocation consultant has confirmed the details with you.',8.5,W-2*M).forEach(t=>{text(t,M,y,8.5,MUT);y+=11});
- pages.forEach((pg,i)=>{cur=pg;rect(0,H-44,W,44,NAVY);text('(c) 2026 Swartland Mobility Group (Pty) Ltd t/a Swartland Relocations',M,H-27,8.5,[199,213,238]);text(CO.phone+'  |  '+CO.email+'  |  '+CO.web,M,H-14,8.5,[199,213,238]);rtext('Page '+(i+1)+' of '+pages.length,W-M,H-14,8.5,[199,213,238])});
+ const ctext=(t,xc,yy,sz,c,b)=>text(t,xc-cw(t,sz,b)/2,yy,sz,c,b);
+ const cube=(cx,cy,r)=>{const k=r*.866,h=r/2;poly([[cx,cy-r],[cx+k,cy-h],[cx,cy],[cx-k,cy-h]],YEL);poly([[cx-k,cy-h],[cx,cy],[cx,cy+r],[cx-k,cy+h]],BLUE);poly([[cx+k,cy-h],[cx,cy],[cx,cy+r],[cx+k,cy+h]],[232,170,20])};
+ const mark=(x,yy,sz)=>{cube(x+sz*.75,yy-sz*.32,sz*.72);text('Swartland ',x+sz*1.75,yy,sz,[255,255,255],1);text('Relocations',x+sz*1.75+cw('Swartland ',sz,1),yy,sz,YEL,1)};
+ const ref=p.ref||'';
+ const newPage=first=>{cur=[];pages.push(cur);if(first){rect(0,0,W,126,NAVY);rect(0,0,W,4,YEL);mark(M,46,17);text('Move inventory summary',M,92,27,[255,255,255],1);
+   box(W-M-132,24,132,76,[255,255,255],[255,255,255]);ctext('YOUR REFERENCE',W-M-66,46,7.5,MUT,1);ctext(ref,W-M-66,68,13,NAVY,1);ctext('Issued '+new Date().toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'}),W-M-66,88,7.5,MUT);
+   rect(0,126,W,24,[118,181,255]);ctext('Your relocation consultant will phone you to confirm these details, then prepare your formal quote.',W/2,142,9.5,NAVY,1);y=170}
+  else{rect(0,0,W,34,NAVY);rect(0,0,W,3,YEL);mark(M,23,12);rtext('Reference '+ref,W-M,22,9,[199,213,238],1);y=54}};
+ const need=h=>{if(y+h>H-50)newPage(false)};
+ const sec=(n,t)=>{need(60);rect(M,y,TW,21,NAVY);rect(M+5,y+3,15,15,YEL);ctext(String(n),M+12.5,y+14.5,9.5,NAVY,1);text(t,M+28,y+14.5,11,[255,255,255],1);y+=31};
+ const fld=(l,v,x,w,minH)=>{const ls=wrap(v||'-',9.5,w-12),h=Math.max(minH||19,ls.length*12+7);text(l,x,y,8,MUT);box(x,y+4,w,h,BOXF,BOXL);ls.forEach((t,i)=>text(t,x+6,y+17+i*12-(minH&&ls.length==1?0:0),9.5,INK));return h+4};
+ const frow=a=>{const gap=12,w=(TW-gap*(a.length-1))/a.length;const hs=a.map(q=>{const ls=wrap(q[1]||'-',9.5,w-12);return Math.max(19,ls.length*12+7)});const h=Math.max.apply(null,hs);need(h+22);a.forEach((q,i)=>{const x=M+i*(w+gap);text(q[0],x,y,8,MUT);box(x,y+4,w,h,BOXF,BOXL);wrap(q[1]||'-',9.5,w-12).forEach((t,j)=>text(t,x+6,y+17+j*12,9.5,INK))});y+=h+18};
+ newPage(true);
+ const nm=((p.name||'')+' '+(p.surname||'')).trim();
+ sec(1,'Your details');frow([['First name',p.name],['Surname',p.surname]]);frow([['Mobile number',p.phone],['Email address',p.email]]);
+ sec(2,'Move date and load');frow([['Preferred move date',p.date||'To be confirmed'],['Distance (approx.)',(p.distance_km||0)+' km'],['Load',(p.items||0)+' items, about '+(p.volume_m3||0)+' m3']]);
+ sec(3,'Addresses and access');
+ const stops=p.stops||[];const cwd=(TW-12)/2;
+ for(let i=0;i<stops.length;i+=2){const pair=stops.slice(i,i+2);const cards=pair.map((x,k)=>{const idx=i+k;const t=idx===0?'Collection address':idx===1?'Delivery address':'Extra stop';const al=wrap(x.addr||'-',9.5,cwd-36);const acc='Truck access: '+(x.truck==='yes'?'yes':x.truck==='no'?'no, shuttle needed':'not sure');return{t,al,x,acc,h:al.length*12+130}});const h=Math.max.apply(null,cards.map(c=>c.h));need(h+10);
+  cards.forEach((c,k)=>{const x0=M+k*(cwd+12);box(x0,y,cwd,h,[255,255,255],BOXL);text(c.t,x0+12,y+17,10,NAVY,1);text('Street address',x0+12,y+31,8,MUT);box(x0+12,y+35,cwd-24,c.al.length*12+7,BOXF,BOXL);c.al.forEach((t,j)=>text(t,x0+18,y+48+j*12,9.5,INK));
+   let yy=y+35+c.al.length*12+7+16;text('ACCESS DETAILS',x0+12,yy,8,NAVY,1);yy+=7;
+   const hw=(cwd-24-8)/2;text('Property type',x0+12,yy+8,8,MUT);box(x0+12,yy+11,hw,17,BOXF,BOXL);text(c.x.type||'-',x0+18,yy+23,9,INK);
+   text('Floor and lift',x0+12+hw+8,yy+8,8,MUT);box(x0+12+hw+8,yy+11,hw,17,BOXF,BOXL);text('Floor '+(c.x.floor==null?'-':c.x.floor)+(+c.x.floor?(c.x.lift==='yes'?', lift':', stairs'):''),x0+18+hw+8,yy+23,9,INK);
+   box(x0+12,yy+33,cwd-24,17,BOXF,BOXL);text(c.acc,x0+18,yy+45,9,INK)});y+=h+10}
+ y+=6;sec(4,'Storage and extra services');const e=p.extras||{};
+ frow([['Storage',e.storage?e.storage.facility+', '+e.storage.weeks+' weeks':'No'],['Items to hoist',e.hoist_items?e.hoist_items+' item(s)':'None']]);
+ frow([['Vehicle transport',e.vehicle?e.vehicle.count+' x '+e.vehicle.type+', '+e.vehicle.condition:'No'],['Pet transport',e.pets?e.pets.count+' x '+e.pets.type:'No']]);
+ if(p.promo)frow([['Promo code',p.promo]]);
+ sec(5,'Your inventory');
+ const COL={qty:M+196,val:M+252,wrap:M+310,pack:M+348,crate:M+386,dis:M+430,hoist:M+478};
+ const tick=(cx,yy,on)=>{box(cx-6,yy-9,12,12,on?NAVY:[255,255,255],on?NAVY:[120,132,165]);if(on){ln(cx-3.2,yy-3,cx-.8,yy-.4,YEL,1.5);ln(cx-.8,yy-.4,cx+3.4,yy-6.6,YEL,1.5)}};
+ const na=(cx,yy)=>ctext('n/a',cx,yy-1,7.5,[150,160,185]);
+ const rooms={};const order=[];(p.inventory||[]).forEach(x=>{if(!rooms[x.room]){rooms[x.room]=[];order.push(x.room)}rooms[x.room].push(x)});
+ const rhead=(r,cont)=>{need(60);rect(M,y,TW,24,NAVY);text(r+(cont?' (continued)':''),M+10,y+16,11.5,YEL,1);[['Qty',COL.qty],['Value (R)',COL.val],['Wrap',COL.wrap],['Pack',COL.pack],['Crate',COL.crate],['Dismantle',COL.dis],['Hoist',COL.hoist]].forEach(c=>ctext(c[0],c[1],y+15,7.5,[199,213,238]));y+=24};
+ order.forEach(r=>{rhead(r,false);rooms[r].forEach((x,i)=>{const nl=wrap(x.item,9.5,170);const h=Math.max(21,nl.length*12+9);if(y+h>H-50){newPage(false);rhead(r,true)}
+   if(i%2===0)rect(M,y,TW,h,ZEB);const cy=y+h/2+3.5;nl.forEach((t,j)=>text(t,M+10,y+(h-nl.length*12)/2+9+j*12,9.5,INK));
+   box(COL.qty-14,y+h/2-7.5,28,15,[255,255,255],BOXL);ctext(String(x.qty),COL.qty,cy,9.5,INK,1);box(COL.val-26,y+h/2-7.5,52,15,[255,255,255],BOXL);if(x.value_each)ctext('R '+Math.round(x.value_each).toLocaleString('en-ZA').replace(/\u00a0/g,' '),COL.val,cy,8.5,INK);
+   const cw1=x.can_wrap===undefined?1:x.can_wrap,cc=x.can_crate===undefined?1:x.can_crate,cd=x.can_dismantle===undefined?1:x.can_dismantle;
+   cw1?tick(COL.wrap,cy,x.wrap):na(COL.wrap,cy);cw1?tick(COL.pack,cy,x.pack):na(COL.pack,cy);cc?tick(COL.crate,cy,x.crate):na(COL.crate,cy);cd?tick(COL.dis,cy,x.dismantle):na(COL.dis,cy);x.hoist?tick(COL.hoist,cy,1):ctext('-',COL.hoist,cy,9,[150,160,185]);y+=h});y+=12});
+ need(30);text('Total: '+(p.items||0)+' items, about '+(p.volume_m3||0)+' m3',M,y+4,10,NAVY,1);y+=22;
+ if(p.notes){sec(6,'Anything else we should know?');wrap(p.notes,9.5,TW-12).length;const nl=wrap(p.notes,9.5,TW-12),h=nl.length*12+10;need(h+10);box(M,y,TW,h,BOXF,BOXL);nl.forEach((t,j)=>text(t,M+6,y+14+j*12,9.5,INK));y+=h+16}
+ need(120);text('WHAT HAPPENS NEXT',M,y+8,9.5,AMB,1);y+=16;
+ [['1','Your relocation consultant phones you','To confirm your addresses, access, move date and inventory.'],['2','Your formal quote is prepared and emailed','It carries a reference number, with your 6% online discount applied.'],['3','Accept, and we lock in your date','Our team then schedules your truck and crew.']].forEach(st=>{need(36);rect(M,y,18,18,YEL);ctext(st[0],M+9,y+13,10,NAVY,1);text(st[1],M+28,y+8,10.5,INK,1);text(st[2],M+28,y+21,9,MUT);y+=33});
+ need(96);y+=4;rect(M,y,TW,CO.address?84:70,NAVY);text('Contact Swartland Relocations',M+16,y+22,11.5,[255,255,255],1);
+ [['Phone',CO.phone],['WhatsApp',CO.whatsapp],['Email',CO.email],['Online',CO.web]].forEach((c,i)=>{const cx=M+16+(i%2)*(TW/2),cy=y+41+Math.floor(i/2)*16;text(c[0]+':',cx,cy,9.5,[199,213,238]);text(c[1],cx+52,cy,9.5,[255,255,255],1)});
+ if(CO.address)text('Address: '+CO.address,M+16,y+76,9.5,[199,213,238]);y+=(CO.address?84:70)+14;
+ const ins=[['COVER PROVIDED','Swartland Relocations provides goods in transit cover of up to R100 000 per move. This cover applies solely to loss of or damage to goods caused directly by fire, collision, hijacking or the overturning of the conveying vehicle.'],['EXCLUSION','Loss or damage arising from any other cause is excluded from this cover.'],['RESPONSIBILITY','The client is advised to take out comprehensive or additional insurance against damage, or to notify their own insurer before the move that their goods will be in transit. Swartland Relocations accepts no liability for loss or damage falling outside the cover described above.']];
+ const il=[];ins.forEach(q=>wrap(q[1],8,TW-112).forEach((t,i)=>il.push([i?'':q[0],t])));const ih=il.length*10.5+34;need(ih+40);
+ box(M,y,TW,ih,[255,248,227],[243,221,154]);text('IMPORTANT: INSURANCE NOTICE AND LIMITATION OF LIABILITY',M+12,y+16,8.5,NAVY,1);il.forEach((q,i)=>{if(q[0])text(q[0],M+12,y+32+i*10.5,7.5,AMB,1);text(q[1],M+100,y+32+i*10.5,8,INK)});y+=ih+12;
+ need(34);wrap('This is a summary of the inventory you submitted. It is not a quotation. Your formal quote is prepared after your relocation consultant has confirmed the details with you.',8,TW).forEach(t=>{text(t,M,y,8,MUT);y+=10.5});
+ pages.forEach((pg,i)=>{cur=pg;ln(M,H-34,W-M,H-34,BOXL,.6);text('Swartland Mobility Group (Pty) Ltd t/a Swartland Relocations  |  '+CO.phone+'  |  '+CO.email,M,H-20,8,MUT);rtext('Page '+(i+1)+' of '+pages.length,W-M,H-20,8,NAVY,1)});
  let out='%PDF-1.4\n',off=[];const add=s=>{off.push(out.length);out+=(off.length)+' 0 obj\n'+s+'\nendobj\n'};
  add('<< /Type /Catalog /Pages 2 0 R >>');const kids=pages.map((_,i)=>(5+i*2)+' 0 R').join(' ');add('<< /Type /Pages /Kids ['+kids+'] /Count '+pages.length+' >>');
  add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
@@ -414,7 +443,7 @@ return`<div class="card"><h2>Review your move</h2><p class="sub">Have a last loo
 <div class="btns"><button class="b g" onclick="go(3)">Back</button><button class="b p" onclick="submitInv()">Submit inventory</button></div></div>`}
 function s5(){return done()}
 function submitInv(){if(!S.acc||S.submitting)return;S.submitting=true;const c=calc();const ref='SWI-'+Math.floor(10000+Math.random()*89999);
- const inv=[];INV.forEach(r=>r.items.forEach(it=>{const q=S.q[it.id];if(q){const o=S.o[it.id]||{};inv.push({room:r.room,item:it.name,qty:q,wrap:!!o.wrap,pack:!!o.pack,crate:!!o.crate,dismantle:!!o.dismantle,hoist:!!o.hoist,value_each:+S.val[it.id]||0})}}));
+ const inv=[];INV.forEach(r=>r.items.forEach(it=>{const q=S.q[it.id];if(q){const o=S.o[it.id]||{};inv.push({room:r.room,item:it.name,qty:q,wrap:!!o.wrap,pack:!!o.pack,crate:!!o.crate,dismantle:!!o.dismantle,hoist:!!o.hoist,value_each:+S.val[it.id]||0,can_wrap:it.pack?1:0,can_crate:it.crate?1:0,can_dismantle:it.dismantle?1:0})}}));
  S.booked={ref,from:S.from,to:S.to,items:c.items,date:dtxt(),at:new Date().toISOString()};
  sendLead('inventory',{ref,route:S.from+' to '+S.to,from:S.from,to:S.to,stops:S.stops.map(s=>({addr:s.name||s.t||'',type:s.type,floor:s.floor,lift:s.lift,truck:s.truck})),date:dtxt(),items:c.items,volume_m3:+c.m3.toFixed(1),distance_km:c.d,inventory:inv,extras:extrasData(),notes:S.notes||'',promo:S.promo||''});
  try{const l=JSON.parse(localStorage.getItem('sw-moves')||'[]');l.unshift(S.booked);localStorage.setItem('sw-moves',JSON.stringify(l));localStorage.removeItem('sw-draft')}catch(x){}
